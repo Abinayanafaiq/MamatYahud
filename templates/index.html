@@ -1,0 +1,35 @@
+{% extends 'base.html' %} {% block content %}
+<div class="header">
+  <h1>Dashboard Rental Motor</h1>
+  <p>Status terkini seluruh unit motor Pak Mamat.</p>
+</div>
+
+<div class="grid">
+  {% for motor in motors %}
+  <div class="card motor-card">
+    <h3>{{ motor.nama }}</h3>
+    <p><strong>Merk:</strong> {{ motor.merk }}</p>
+    <p><strong>Plat:</strong> {{ motor.plat_nomor }}</p>
+    <div style="margin: 1rem 0">
+      <span
+        class="badge {{ 'badge-success' if motor.status == 'Tersedia' else 'badge-warning' }}"
+      >
+        {{ motor.status }}
+      </span>
+    </div>
+
+    {% if motor.status == 'Tersedia' %}
+    <p>Siap untuk disewakan. Massbro</p>
+    {% else %}
+    <p><strong>Penyewa:</strong> {{ motor.nama_penyewa }}</p>
+    <a
+      href="{{ url_for('kembali_motor', id=motor.id) }}"
+      class="btn btn-primary"
+      style="width: 100%; text-align: center"
+      >Kembalikan Motor</a
+    >
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

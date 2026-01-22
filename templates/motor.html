@@ -1,0 +1,148 @@
+{% extends 'base.html' %} {% block content %}
+<div class="card">
+  <h2>Tambah Motor Baru</h2>
+  <form action="{{ url_for('add_motor') }}" method="POST">
+    <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 1rem">
+      <div>
+        <label>Nama Motor</label>
+        <input
+          type="text"
+          name="nama"
+          required
+          placeholder="Contoh: Vario 150"
+        />
+      </div>
+      <div>
+        <label>Merk</label>
+        <input type="text" name="merk" required placeholder="Contoh: Honda" />
+      </div>
+      <div>
+        <label>Plat Nomor</label>
+        <input
+          type="text"
+          name="plat"
+          required
+          placeholder="Contoh: B 1234 ABC"
+        />
+      </div>
+    </div>
+    <button type="submit" class="btn btn-success" style="margin-top: 1rem">
+      Simpan Motor
+    </button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Daftar Unit Motor</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Merk</th>
+        <th>Plat</th>
+        <th>Status</th>
+        <th>Sewa ke</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in motors %}
+      <tr>
+        <td>{{ m.nama }}</td>
+        <td>{{ m.merk }}</td>
+        <td>{{ m.plat_nomor }}</td>
+        <td>
+          <span
+            class="badge {{ 'badge-success' if m.status == 'Tersedia' else 'badge-warning' }}"
+          >
+            {{ m.status }}
+          </span>
+        </td>
+        <td>
+          {% if m.status == 'Tersedia' %}
+          <form
+            action="{{ url_for('sewa_motor', id=m.id) }}"
+            method="POST"
+            style="display: flex; gap: 0.5rem"
+          >
+            <select name="id_penyewa" required>
+              <option value="" disabled selected>Pilih Penyewa</option>
+              {% for p in penyewa_list %}
+              <option value="{{ p.id }}">{{ p.nama }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Sewa</button>
+          </form>
+          {% else %} {{ m.nama_penyewa }} {% endif %}
+        </td>
+        <td>
+          <div style="display: flex; gap: 0.5rem">
+            <button
+              class="btn btn-warning"
+              onclick="toggleEditMotor({{ m.id }})"
+            >
+              Edit
+            </button>
+            <a
+              href="{{ url_for('delete_motor', id=m.id) }}"
+              class="btn btn-danger"
+              onclick="return confirm('Hapus motor ini?')"
+              >Hapus</a
+            >
+          </div>
+        </td>
+      </tr>
+      <tr id="edit-motor-{{ m.id }}" style="display: none; background: #f1f5f9">
+        <td colspan="6">
+          <form action="{{ url_for('edit_motor', id=m.id) }}" method="POST">
+            <div
+              class="grid"
+              style="
+                grid-template-columns: 1fr 1fr 1fr auto;
+                gap: 1rem;
+                align-items: end;
+              "
+            >
+              <div>
+                <label>Nama Motor</label>
+                <input type="text" name="nama" value="{{ m.nama }}" required />
+              </div>
+              <div>
+                <label>Merk</label>
+                <input type="text" name="merk" value="{{ m.merk }}" required />
+              </div>
+              <div>
+                <label>Plat Nomor</label>
+                <input
+                  type="text"
+                  name="plat"
+                  value="{{ m.plat_nomor }}"
+                  required
+                />
+              </div>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem">
+                <button type="submit" class="btn btn-success">Simpan</button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  onclick="toggleEditMotor({{ m.id }})"
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function toggleEditMotor(id) {
+    const row = document.getElementById(`edit-motor-${id}`);
+    row.style.display = row.style.display === "none" ? "table-row" : "none";
+  }
+</script>
+{% endblock %}
